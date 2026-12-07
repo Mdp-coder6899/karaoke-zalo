@@ -138,7 +138,6 @@ async def health():
     return {
         "status": "ok",
         "ffmpeg_ready": bool(ffmpeg_loc),
-        "ffmpeg_location": ffmpeg_loc,
         "yt_dlp_version": yt_dlp.version.__version__,
         "js_runtime_ready": bool(shutil.which("deno") or shutil.which("node")),
         "proxy_enabled": bool(YTDLP_PROXY),
