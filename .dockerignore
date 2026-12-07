@@ -1,0 +1,8 @@
+backend/.venv
+backend/__pycache__
+zalo-bot/node_modules
+zalo-bot/qr.png
+bin/
+downloads/
+data/
+.env

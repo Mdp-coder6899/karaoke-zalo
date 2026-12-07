@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Karaoke MP3" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/static/icon-512.png?v=3" />
+  <link rel="icon" href="/static/icon.svg?v=3" type="image/svg+xml" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=3" />
+  <title>Karaoke YouTube → MP3 Zalo</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-soft: #111c32;
+      --card: #16223a;
+      --card-border: #253657;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --zalo: #0068ff;
+      --zalo-hover: #0054d1;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #17284a 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .help-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .help-btn:active { transform: scale(0.97); }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    .label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #e2e8f0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .url-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .url-input {
+      width: 100%;
+      background: var(--bg-soft);
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 1rem;
+      padding: 14px 38px 14px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .url-input:focus { border-color: var(--primary); }
+    .url-input::placeholder { color: #64748b; }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: var(--text);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-btn.show { display: flex; }
+
+    .paste-btn {
+      background: #1e293b;
+      border: 2px solid var(--card-border);
+      color: #38bdf8;
+      border-radius: 14px;
+      padding: 0 15px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .paste-btn:active { transform: scale(0.96); }
+
+    /* Bitrate pills */
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .options-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: rgba(14, 165, 233, 0.2);
+      border-color: var(--primary);
+      color: #38bdf8;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.12s, opacity 0.2s, background 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-zalo {
+      background: linear-gradient(135deg, #0078ff, #005be0);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(0, 104, 255, 0.4);
+      font-size: 1.1rem;
+      padding: 16px 18px;
+    }
+
+    .btn-secondary {
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      color: #e2e8f0;
+      padding: 13px 16px;
+      font-size: 0.96rem;
+    }
+
+    /* Preview */
+    .preview-box {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    .preview-box.show { display: flex; }
+
+    .preview-thumb {
+      width: 84px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .preview-meta { min-width: 0; flex: 1; }
+
+    .preview-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .preview-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-cached {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    /* Progress */
+    .progress-card { display: none; }
+    .progress-card.show { display: block; }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Error */
+    .error-box {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      padding: 13px 15px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    .error-box.show { display: block; }
+
+    /* Result */
+    .result-card {
+      display: none;
+      border-color: rgba(34, 197, 94, 0.55);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.09) 0%, var(--card) 45%);
+    }
+
+    .result-card.show { display: block; }
+
+    .result-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .result-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--bg-soft);
+    }
+
+    .result-info { min-width: 0; flex: 1; }
+
+    .result-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .result-sub {
+      font-size: 0.82rem;
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    audio {
+      width: 100%;
+      height: 44px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* History */
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title h2 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .section-title span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 18px 8px;
+    }
+
+    .song-item {
+      background: var(--bg-soft);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .song-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .song-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .song-meta { min-width: 0; flex: 1; }
+
+    .song-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .song-details {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .song-actions {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr auto;
+      gap: 7px;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+
+    .mini-btn:active { transform: scale(0.96); }
+    .mini-zalo { background: var(--zalo); color: #fff; }
+    .mini-play { background: #1e293b; color: #38bdf8; border: 1px solid var(--card-border); }
+    .mini-dl { background: #1e293b; color: #e2e8f0; border: 1px solid var(--card-border); }
+    .mini-del { background: rgba(239, 68, 68, 0.15); color: #fca5a5; padding: 9px 11px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease;
+      z-index: 999;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 {
+      font-size: 1.12rem;
+      margin-bottom: 12px;
+    }
+
+    .modal p, .modal li {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .modal ol { padding-left: 20px; margin-bottom: 14px; }
+
+    .pin-input {
+      width: 100%;
+      background: var(--bg-soft);
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 1.35rem;
+      text-align: center;
+      letter-spacing: 0.3em;
+      padding: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .pin-input:focus { border-color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <img src="/static/apple-touch-icon.png?v=3" alt="Logo Karaoke Zalo" />
+        <div>
+          <h1>Karaoke MP3 → Zalo</h1>
+          <p>Dùng nội bộ gia đình • Giữ âm lượng chuẩn</p>
+        </div>
+      </div>
+      <button class="help-btn" id="openHelpBtn">Hướng dẫn</button>
+    </header>
+
+    <div class="error-box" id="errorBox"></div>
+
+    <!-- Form nhap link -->
+    <section class="card">
+      <label class="label" for="urlInput">Dán link Karaoke YouTube vào đây:</label>
+      <div class="input-row">
+        <div class="url-wrap">
+          <input
+            type="text"
+            id="urlInput"
+            class="url-input"
+            placeholder="https://youtu.be/..."
+            autocomplete="off"
+            inputmode="url"
+          />
+          <button type="button" class="clear-btn" id="clearBtn" title="Xóa">×</button>
+        </div>
+        <button type="button" class="paste-btn" id="pasteBtn">Dán link</button>
+      </div>
+
+      <div class="preview-box" id="previewBox">
+        <img id="previewThumb" class="preview-thumb" alt="Ảnh bìa" />
+        <div class="preview-meta">
+          <div class="preview-title" id="previewTitle"></div>
+          <div class="preview-sub" id="previewSub"></div>
+        </div>
+      </div>
+
+      <div class="options-row">
+        <span class="options-label">Chất lượng MP3:</span>
+        <div class="pills" id="bitratePills">
+          <button type="button" class="pill" data-bitrate="128">128k (Nhẹ)</button>
+          <button type="button" class="pill active" data-bitrate="192">192k (Chuẩn)</button>
+          <button type="button" class="pill" data-bitrate="320">320k (Cao)</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="convertBtn">
+        <span>🎵</span>
+        <span>Chuyển sang MP3 ngay</span>
+      </button>
+    </section>
+
+    <!-- Tien trinh -->
+    <section class="card progress-card" id="progressCard">
+      <div class="progress-header">
+        <span id="progressText">Đang xử lý...</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </section>
+
+    <!-- Ket qua -->
+    <section class="card result-card" id="resultCard">
+      <div class="result-top">
+        <img id="resultThumb" class="result-thumb" alt="Ảnh bìa" />
+        <div class="result-info">
+          <div class="result-title" id="resultTitle"></div>
+          <div class="result-sub" id="resultSub"></div>
+        </div>
+      </div>
+
+      <audio id="audioPlayer" controls preload="metadata"></audio>
+
+      <div class="action-stack">
+        <button type="button" class="btn btn-zalo" id="shareZaloBtn">
+          <span>📤</span>
+          <span>Gửi lên Zalo ngay</span>
+        </button>
+        <a id="downloadLink" class="btn btn-secondary" download>
+          <span>⬇️</span>
+          <span>Tải file MP3 về máy</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Lich su gia dinh -->
+    <section class="card">
+      <div class="section-title">
+        <h2>Bài hát gần đây</h2>
+        <span id="historyCount">0 bài</span>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">Chưa có bài karaoke nào. Hãy dán link YouTube ở trên nhé!</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal">
+      <h3>📱 Cách cài & dùng nhanh trên iPhone</h3>
+      <p><strong>Cách 1: Đưa ra Màn hình chính iPhone như App thật</strong></p>
+      <ol>
+        <li>Mở link này bằng <strong>Safari</strong> trên iPhone.</li>
+        <li>Bấm nút <strong>Chia sẻ (ô vuông có mũi tên chỉ lên)</strong> ở thanh dưới cùng Safari.</li>
+        <li>Kéo xuống chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.</li>
+        <li>Khi chuyển MP3 xong, bấm <strong>"Gửi lên Zalo ngay"</strong> → chọn biểu tượng <strong>Zalo</strong> → chọn nhóm gia đình hoặc người nhận!</li>
+      </ol>
+      <p><strong>Cách 2: Bấm Chia sẻ thẳng từ trong App YouTube trên iPhone (Phím tắt 30 giây)</strong></p>
+      <ol>
+        <li>Mở app <strong>Phím tắt (Shortcuts)</strong> có sẵn trên iPhone → bấm dấu <strong>+</strong> góc phải trên.</li>
+        <li>Bấm chữ <strong>(i)</strong> ở dưới cùng → bật <strong>"Hiển thị trong Bảng chia sẻ"</strong>.</li>
+        <li>Thêm tác vụ <strong>"Mở URL" (Open URLs)</strong> và ghép đường dẫn gốc bên dưới với <em>Đầu vào Phím tắt</em>:</li>
+      </ol>
+      <button type="button" class="btn btn-secondary" id="copyShortcutUrlBtn" style="margin-bottom: 12px;">
+        📋 Sao chép link gốc cho Phím tắt iPhone
+      </button>
+      <button type="button" class="btn btn-primary" id="closeHelpBtn">Đã hiểu</button>
+    </div>
+  </div>
+
+  <!-- PIN Modal -->
+  <div class="modal-backdrop" id="pinModal">
+    <div class="modal">
+      <h3>🔒 Nhập mã PIN gia đình</h3>
+      <p>Chỉ cần nhập 1 lần, điện thoại sẽ tự ghi nhớ cho các lần sau.</p>
+      <input type="password" id="pinInput" class="pin-input" placeholder="••••" inputmode="numeric" />
+      <div class="error-box" id="pinError"></div>
+      <button type="button" class="btn btn-primary" id="pinSubmitBtn">Mở khóa</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      pin: localStorage.getItem("karaoke_family_pin") || "",
+      bitrate: 192,
+      currentSong: null,
+      activeEventSource: null,
+      previewTimer: null,
+      sharingBusy: false,
+      cachedFiles: new Map(),
+      preloadingIds: new Map(),
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, duration = 3200) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), duration);
+    }
+
+    function showError(msg) {
+      const box = $("errorBox");
+      if (!msg) {
+        box.classList.remove("show");
+        box.textContent = "";
+        return;
+      }
+      box.textContent = "⚠️ " + msg;
+      box.classList.add("show");
+    }
+
+    function formatDuration(sec) {
+      sec = Number(sec) || 0;
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function formatSize(bytes) {
+      bytes = Number(bytes) || 0;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function withPinQuery(url) {
+      if (!state.pin) return url;
+      const sep = url.includes("?") ? "&" : "?";
+      return `${url}${sep}pin=${encodeURIComponent(state.pin)}`;
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = Object.assign({}, options.headers || {});
+      if (state.pin) headers["X-Family-Pin"] = state.pin;
+      const res = await fetch(path, { ...options, headers });
+      if (res.status === 401) {
+        $("pinModal").classList.add("show");
+        throw new Error("Cần nhập đúng mã PIN gia đình.");
+      }
+      return res;
+    }
+
+    function extractYoutubeFromText(text) {
+      if (!text) return "";
+      const match = text.match(/https?:\/\/(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be)\/[^\s"'<>]+/i);
+      return match ? match[0].replace(/[.,);!?]+$/, "") : text.trim();
+    }
+
+    function updateClearBtn() {
+      $("clearBtn").classList.toggle("show", $("urlInput").value.trim().length > 0);
+    }
+
+    // Preview thong tin bai hat tu dong khi dan link
+    async function triggerPreview(rawValue) {
+      const url = extractYoutubeFromText(rawValue);
+      if (!url || (!url.includes("youtube.com") && !url.includes("youtu.be"))) {
+        $("previewBox").classList.remove("show");
+        return;
+      }
+      try {
+        const res = await apiFetch("/api/info", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const info = data.info;
+        if (!info) return;
+
+        $("previewThumb").src = info.thumbnail_url || "/static/icon.svg";
+        $("previewTitle").textContent = info.title;
+        $("previewSub").innerHTML = `
+          <span>⏱ ${formatDuration(info.duration)}</span>
+          ${info.channel ? `<span>• ${escapeHtml(info.channel)}</span>` : ""}
+          ${data.cached ? `<span class="badge-cached">✓ Đã có sẵn</span>` : ""}
+        `;
+        $("previewBox").classList.add("show");
+      } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setProgress(pct, text) {
+      $("progressCard").classList.add("show");
+      $("progressPct").textContent = `${pct}%`;
+      $("progressText").textContent = text;
+      $("progressBar").style.width = `${pct}%`;
+    }
+
+    async function preloadMp3File(song) {
+      if (!song || !song.video_id) return null;
+      if (state.cachedFiles.has(song.video_id)) {
+        return state.cachedFiles.get(song.video_id);
+      }
+      if (state.preloadingIds.has(song.video_id)) {
+        return state.preloadingIds.get(song.video_id);
+      }
+      const promise = (async () => {
+        try {
+          const res = await apiFetch(song.download_url);
+          if (!res.ok) throw new Error("Không tải được file MP3 từ máy chủ.");
+          const blob = await res.blob();
+          const mp3File = new File([blob], song.file_name, { type: "audio/mpeg" });
+          // Giu toi da 5 file trong RAM tren iPhone de tiet kiem bo nho
+          if (state.cachedFiles.size >= 5) {
+            const oldestKey = state.cachedFiles.keys().next().value;
+            state.cachedFiles.delete(oldestKey);
+          }
+          state.cachedFiles.set(song.video_id, mp3File);
+          return mp3File;
+        } finally {
+          state.preloadingIds.delete(song.video_id);
+        }
+      })();
+      state.preloadingIds.set(song.video_id, promise);
+      return promise;
+    }
+
+    function showResult(song) {
+      state.currentSong = song;
+      $("progressCard").classList.remove("show");
+      $("resultThumb").src = song.thumbnail_url || "/static/apple-touch-icon.png";
+      $("resultTitle").textContent = song.file_name;
+      $("resultSub").textContent = `✓ MP3 ${song.bitrate}kbps • ${formatSize(song.file_size)} • ${formatDuration(song.duration)}`;
+
+      const player = $("audioPlayer");
+      player.src = withPinQuery(song.stream_url);
+      player.load();
+
+      $("downloadLink").href = withPinQuery(song.download_url);
+      $("downloadLink").setAttribute("download", song.file_name);
+
+      $("resultCard").classList.add("show");
+      $("resultCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      // Nap san file MP3 vao RAM de Safari tren iPhone mo bang Share Zalo tuc thi (0ms)
+      const shareBtn = $("shareZaloBtn");
+      if (!state.cachedFiles.has(song.video_id)) {
+        shareBtn.innerHTML = `<span>⏳</span><span>Đang chuẩn bị file cho Zalo...</span>`;
+        preloadMp3File(song)
+          .then(() => {
+            if (state.currentSong && state.currentSong.video_id === song.video_id) {
+              shareBtn.innerHTML = `<span>📤</span><span>Gửi lên Zalo ngay</span>`;
+            }
+          })
+          .catch(() => {
+            shareBtn.innerHTML = `<span>📤</span><span>Gửi lên Zalo ngay</span>`;
+          });
+      } else {
+        shareBtn.innerHTML = `<span>📤</span><span>Gửi lên Zalo ngay</span>`;
+      }
+    }
+
+    async function startConvert(autoUrl) {
+      showError("");
+      const raw = autoUrl || $("urlInput").value.trim();
+      const url = extractYoutubeFromText(raw);
+      if (!url) {
+        showError("Hãy dán link Karaoke YouTube trước nhé!");
+        return;
+      }
+      $("urlInput").value = url;
+      updateClearBtn();
+
+      if (state.activeEventSource) {
+        state.activeEventSource.close();
+        state.activeEventSource = null;
+      }
+
+      $("convertBtn").disabled = true;
+      $("resultCard").classList.remove("show");
+      setProgress(5, "Đang gửi yêu cầu...");
+
+      try {
+        const res = await apiFetch("/api/convert", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, bitrate: state.bitrate }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Không thể xử lý link này.");
+        }
+
+        if (data.status === "done" && data.song) {
+          showResult(data.song);
+          showToast("Bài hát đã có sẵn — tải ngay trong 1 giây!");
+          $("convertBtn").disabled = false;
+          loadHistory();
+          return;
+        }
+
+        listenJobProgress(data.job_id);
+      } catch (err) {
+        $("progressCard").classList.remove("show");
+        showError(err.message || "Có lỗi xảy ra.");
+        $("convertBtn").disabled = false;
+      }
+    }
+
+    function listenJobProgress(jobId) {
+      const sseUrl = withPinQuery(`/api/jobs/${jobId}/events`);
+      const es = new EventSource(sseUrl);
+      state.activeEventSource = es;
+
+      es.onmessage = (event) => {
+        try {
+          const job = JSON.parse(event.data);
+          setProgress(job.progress || 10, job.message || "Đang xử lý...");
+          if (job.status === "done" && job.song) {
+            es.close();
+            state.activeEventSource = null;
+            $("convertBtn").disabled = false;
+            showResult(job.song);
+            showToast("Đã tạo xong file MP3! Bấm 'Gửi lên Zalo ngay'");
+            loadHistory();
+          } else if (job.status === "error") {
+            es.close();
+            state.activeEventSource = null;
+            $("convertBtn").disabled = false;
+            $("progressCard").classList.remove("show");
+            showError(job.error || job.message || "Chuyển đổi thất bại.");
+          }
+        } catch (_) {}
+      };
+
+      es.onerror = () => {
+        es.close();
+        state.activeEventSource = null;
+        // Fallback polling neu SSE bi ngat qua mang di dong
+        pollJobFallback(jobId);
+      };
+    }
+
+    async function pollJobFallback(jobId) {
+      try {
+        const res = await apiFetch(`/api/jobs/${jobId}`);
+        if (!res.ok) throw new Error("Mất kết nối máy chủ.");
+        const job = await res.json();
+        setProgress(job.progress || 15, job.message || "Đang xử lý...");
+        if (job.status === "done" && job.song) {
+          $("convertBtn").disabled = false;
+          showResult(job.song);
+          showToast("Đã tạo xong file MP3!");
+          loadHistory();
+        } else if (job.status === "error") {
+          $("convertBtn").disabled = false;
+          $("progressCard").classList.remove("show");
+          showError(job.error || "Chuyển đổi thất bại.");
+        } else {
+          setTimeout(() => pollJobFallback(jobId), 1000);
+        }
+      } catch (err) {
+        $("convertBtn").disabled = false;
+        $("progressCard").classList.remove("show");
+        showError(err.message);
+      }
+    }
+
+    async function shareSongToZalo(song) {
+      if (!song || state.sharingBusy) return;
+
+      // Neu file da nap san trong RAM -> goi navigator.share NGAY LAP TUC (dong bo voi cu cham tren iPhone Safari!)
+      const readyFile = state.cachedFiles.get(song.video_id);
+      if (readyFile) {
+        if (navigator.canShare && navigator.canShare({ files: [readyFile] })) {
+          try {
+            state.sharingBusy = true;
+            // Chi truyen { files } thuan tuy de Zalo tren iPhone nhan dung 1 file MP3 sach
+            await navigator.share({ files: [readyFile] });
+            showToast("Đã mở bảng chia sẻ — hãy chọn Zalo!");
+          } catch (err) {
+            if (!err || err.name !== "AbortError") {
+              showError(err.message || "Không thể mở bảng chia sẻ.");
+            }
+          } finally {
+            state.sharingBusy = false;
+          }
+          return;
+        }
+      }
+
+      // Neu bam tu danh sach Lich su (chua nap san file)
+      state.sharingBusy = true;
+      showToast("Đang nạp file MP3...", 4000);
+      try {
+        const mp3File = await preloadMp3File(song);
+        if (navigator.canShare && navigator.canShare({ files: [mp3File] })) {
+          try {
+            await navigator.share({ files: [mp3File] });
+            showToast("Đã mở bảng chia sẻ — hãy chọn Zalo!");
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === "NotAllowedError") {
+              // Safari iPhone het han user-gesture sau khi doi tai mang -> file da co trong RAM, cham 1 lan nua la mo ngay!
+              showResult(song);
+              showToast("File đã nạp xong! Hãy chạm 'Gửi lên Zalo ngay' 1 lần nữa để mở Zalo.", 4500);
+            } else if (!shareErr || shareErr.name !== "AbortError") {
+              throw shareErr;
+            }
+          }
+        } else {
+          const url = URL.createObjectURL(mp3File);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = song.file_name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast(
+            "Đã tải file MP3 về máy! (Trên iPhone hãy mở bằng link HTTPS để gửi thẳng sang Zalo)",
+            5200
+          );
+        }
+      } catch (err) {
+        if (!err || err.name !== "AbortError") {
+          showError(err.message || "Không thể chia sẻ file.");
+        }
+      } finally {
+        state.sharingBusy = false;
+      }
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await apiFetch("/api/songs?limit=25");
+        if (!res.ok) return;
+        const data = await res.json();
+        const songs = data.songs || [];
+        $("historyCount").textContent = `${songs.length} bài`;
+
+        const list = $("historyList");
+        if (songs.length === 0) {
+          list.innerHTML = `<div class="history-empty">Chưa có bài karaoke nào. Hãy dán link YouTube ở trên nhé!</div>`;
+          return;
+        }
+
+        list.innerHTML = "";
+        songs.forEach((song) => {
+          const item = document.createElement("div");
+          item.className = "song-item";
+          item.innerHTML = `
+            <div class="song-row">
+              <img class="song-thumb" src="${escapeHtml(song.thumbnail_url || "/static/icon.svg")}" alt="" loading="lazy" />
+              <div class="song-meta">
+                <div class="song-name">${escapeHtml(song.title)}</div>
+                <div class="song-details">${formatDuration(song.duration)} • ${formatSize(song.file_size)} • ${song.bitrate}k</div>
+              </div>
+            </div>
+            <div class="song-actions">
+              <button type="button" class="mini-btn mini-zalo">📤 Gửi Zalo</button>
+              <button type="button" class="mini-btn mini-play">▶️ Nghe</button>
+              <a class="mini-btn mini-dl" href="${escapeHtml(withPinQuery(song.download_url))}" download="${escapeHtml(song.file_name)}">⬇️ Tải</a>
+              <button type="button" class="mini-btn mini-del" title="Xóa">🗑️</button>
+            </div>
+          `;
+
+          item.querySelector(".mini-zalo").addEventListener("click", () => shareSongToZalo(song));
+          item.querySelector(".mini-play").addEventListener("click", () => {
+            showResult(song);
+            $("audioPlayer").play().catch(() => {});
+          });
+          item.querySelector(".mini-del").addEventListener("click", async () => {
+            if (!confirm(`Xóa bài "${song.title}" khỏi danh sách?`)) return;
+            await apiFetch(`/api/songs/${encodeURIComponent(song.video_id)}`, { method: "DELETE" });
+            if (state.currentSong && state.currentSong.video_id === song.video_id) {
+              $("resultCard").classList.remove("show");
+            }
+            loadHistory();
+            showToast("Đã xóa bài hát.");
+          });
+
+          list.appendChild(item);
+        });
+      } catch (_) {}
+    }
+
+    // Event bindings
+    $("urlInput").addEventListener("input", () => {
+      updateClearBtn();
+      clearTimeout(state.previewTimer);
+      state.previewTimer = setTimeout(() => triggerPreview($("urlInput").value), 450);
+    });
+
+    $("urlInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startConvert();
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      $("urlInput").value = "";
+      updateClearBtn();
+      $("previewBox").classList.remove("show");
+      showError("");
+      $("urlInput").focus();
+    });
+
+    $("pasteBtn").addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        const url = extractYoutubeFromText(text);
+        if (!url) {
+          showToast("Bộ nhớ tạm đang trống.");
+          return;
+        }
+        $("urlInput").value = url;
+        updateClearBtn();
+        triggerPreview(url);
+        showToast("Đã dán link YouTube!");
+      } catch (_) {
+        $("urlInput").focus();
+        showToast("Hãy nhấn giữ vào ô nhập rồi chọn Dán (Paste).");
+      }
+    });
+
+    $("bitratePills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      state.bitrate = Number(btn.dataset.bitrate) || 192;
+    });
+
+    $("convertBtn").addEventListener("click", () => startConvert());
+    $("shareZaloBtn").addEventListener("click", () => shareSongToZalo(state.currentSong));
+
+    $("openHelpBtn").addEventListener("click", () => $("helpModal").classList.add("show"));
+    $("closeHelpBtn").addEventListener("click", () => $("helpModal").classList.remove("show"));
+    $("copyShortcutUrlBtn").addEventListener("click", async () => {
+      const base = `${window.location.origin}/?url=`;
+      try {
+        await navigator.clipboard.writeText(base);
+        showToast("Đã sao chép: " + base);
+      } catch (_) {
+        prompt("Sao chép đường dẫn này cho Phím tắt iPhone:", base);
+      }
+    });
+    $("helpModal").addEventListener("click", (e) => {
+      if (e.target === $("helpModal")) $("helpModal").classList.remove("show");
+    });
+
+    $("pinSubmitBtn").addEventListener("click", async () => {
+      const pin = $("pinInput").value.trim();
+      $("pinError").classList.remove("show");
+      try {
+        const res = await fetch("/api/auth/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin }),
+        });
+        if (!res.ok) {
+          $("pinError").textContent = "Mã PIN không đúng, vui lòng thử lại.";
+          $("pinError").classList.add("show");
+          return;
+        }
+        state.pin = pin;
+        localStorage.setItem("karaoke_family_pin", pin);
+        $("pinModal").classList.remove("show");
+        initAppAfterAuth();
+      } catch (err) {
+        $("pinError").textContent = "Lỗi kết nối máy chủ.";
+        $("pinError").classList.add("show");
+      }
+    });
+
+    function handleIncomingShareParams() {
+      const params = new URLSearchParams(window.location.search);
+      const sharedRaw = params.get("url") || params.get("text") || params.get("title") || "";
+      const ytUrl = extractYoutubeFromText(sharedRaw);
+      if (ytUrl && (ytUrl.includes("youtube.com") || ytUrl.includes("youtu.be"))) {
+        $("urlInput").value = ytUrl;
+        updateClearBtn();
+        // Xoa query tren thanh dia chi cho gon
+        window.history.replaceState({}, document.title, "/");
+        triggerPreview(ytUrl);
+        startConvert(ytUrl);
+      }
+    }
+
+    async function initAppAfterAuth() {
+      await loadHistory();
+      handleIncomingShareParams();
+    }
+
+    async function bootstrap() {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+      try {
+        const res = await fetch("/api/auth/status");
+        const data = await res.json();
+        if (data.pin_required) {
+          if (state.pin) {
+            const check = await fetch("/api/auth/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ pin: state.pin }),
+            });
+            if (!check.ok) {
+              $("pinModal").classList.add("show");
+              return;
+            }
+          } else {
+            $("pinModal").classList.add("show");
+            return;
+          }
+        }
+        initAppAfterAuth();
+      } catch (_) {
+        showError("Không kết nối được với máy chủ Karaoke.");
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

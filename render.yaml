@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: karaoke-zalo
+    runtime: docker
+    plan: free
+    envVars:
+      - key: AUDIO_BITRATE
+        value: "192"
+      - key: CACHE_DAYS
+        value: "3"
+      - key: FAMILY_PIN
+        sync: false
