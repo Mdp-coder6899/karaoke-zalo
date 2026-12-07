@@ -6,3 +6,4 @@ bin/
 downloads/
 data/
 .env
+.claude

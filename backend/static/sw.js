@@ -1,4 +1,4 @@
-const CACHE_NAME = "karaoke-zalo-v3";
+const CACHE_NAME = "karaoke-zalo-v4";
 const STATIC_ASSETS = [
   "/",
   "/manifest.json",

@@ -2,718 +2,762 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0284c7" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#fff8ef" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#14110f" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Karaoke MP3" />
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/png" sizes="512x512" href="/static/icon-512.png?v=3" />
-  <link rel="icon" href="/static/icon.svg?v=3" type="image/svg+xml" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=3" />
-  <title>Karaoke YouTube → MP3 Zalo</title>
+  <link rel="icon" type="image/png" sizes="512x512" href="/static/icon-512.png?v=4" />
+  <link rel="icon" href="/static/icon.svg?v=4" type="image/svg+xml" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=4" />
+  <title>Karaoke MP3 Zalo</title>
   <style>
+    /* ===== Mau sac: nen sang am, chu dam, tuong phan cao de nguoi lon tuoi de doc ===== */
     :root {
-      --bg: #0b1220;
-      --bg-soft: #111c32;
-      --card: #16223a;
-      --card-border: #253657;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #0ea5e9;
-      --primary-dark: #0284c7;
-      --zalo: #0068ff;
-      --zalo-hover: #0054d1;
-      --success: #22c55e;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --radius: 18px;
+      --bg: #fff8ef;
+      --card: #ffffff;
+      --card-border: #eadfce;
+      --text: #1c1917;
+      --muted: #57534e;
+      --soft: #f6efe4;
+      --primary: #c2410c;          /* cam dat: nut chinh */
+      --primary-press: #9a3412;
+      --primary-soft: #ffedd5;
+      --zalo: #0b5fd6;             /* xanh Zalo dam hon de chu trang de doc */
+      --zalo-press: #084aa8;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --focus: #2563eb;
+      --shadow: 0 2px 0 rgba(28, 25, 23, 0.06), 0 8px 24px rgba(28, 25, 23, 0.06);
+      --radius: 22px;
+      color-scheme: light;
     }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14110f;
+        --card: #1f1b18;
+        --card-border: #3a332d;
+        --text: #faf7f2;
+        --muted: #d6d3d1;
+        --soft: #2a2420;
+        --primary: #f97316;
+        --primary-press: #ea580c;
+        --primary-soft: #3b2214;
+        --zalo: #2b7bff;
+        --zalo-press: #1a64e0;
+        --success: #4ade80;
+        --success-soft: #14301f;
+        --danger: #f87171;
+        --danger-soft: #3b1515;
+        --focus: #93c5fd;
+        --shadow: none;
+        color-scheme: dark;
+      }
+    }
+
+    /* Co chu goc 20px; che do "Chu to" len 24px */
+    html { font-size: 20px; -webkit-text-size-adjust: 100%; }
+    html.big-text { font-size: 24px; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at top, #17284a 0%, var(--bg) 55%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 16px 14px 48px;
-      line-height: 1.5;
+      padding: max(14px, env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+      line-height: 1.55;
     }
 
-    .container {
-      max-width: 560px;
-      margin: 0 auto;
-    }
+    .container { max-width: 600px; margin: 0 auto; }
 
-    /* Header */
+    button, a, input { font: inherit; }
+    :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+
+    /* ===== Dau trang ===== */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       margin-bottom: 18px;
     }
 
-    .brand {
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .brand img {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Dau trang dung co chu co dinh (px) de khong bi vo khi bat che do chu to */
+    .brand h1 { font-size: 24px; font-weight: 800; line-height: 1.25; }
+    .brand p { font-size: 16px; color: var(--muted); }
+
+    /* Dien thoai nho: gon dau trang */
+    @media (max-width: 430px) {
+      .brand img { width: 46px; height: 46px; border-radius: 13px; }
+      .brand h1 { font-size: 20px; }
+      .brand p { display: none; }
+      .top-btn { padding: 0 10px; }
+    }
+
+    .top-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .top-btn {
+      min-height: 52px;
+      min-width: 52px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 2px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .top-btn .big-a { font-size: 23px; font-weight: 900; }
+    .top-btn[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
+
+    /* ===== The (card) tung buoc ===== */
+    .card {
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-head {
       display: flex;
       align-items: center;
       gap: 12px;
+      margin-bottom: 14px;
     }
 
-    .brand img {
-      width: 46px;
-      height: 46px;
-      border-radius: 13px;
-      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
-    }
-
-    .brand h1 {
-      font-size: 1.2rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .brand p {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .help-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      padding: 9px 13px;
-      border-radius: 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .help-btn:active { transform: scale(0.97); }
-
-    /* Cards */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
-    }
-
-    .label {
-      display: block;
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: #e2e8f0;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .url-wrap {
-      position: relative;
-      flex: 1;
-    }
-
-    .url-input {
-      width: 100%;
-      background: var(--bg-soft);
-      border: 2px solid var(--card-border);
-      border-radius: 14px;
-      color: var(--text);
-      font-size: 1rem;
-      padding: 14px 38px 14px 14px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .url-input:focus { border-color: var(--primary); }
-    .url-input::placeholder { color: #64748b; }
-
-    .clear-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: rgba(255, 255, 255, 0.12);
-      border: none;
-      color: var(--text);
-      width: 26px;
-      height: 26px;
+    .step-num {
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      font-size: 1rem;
-      cursor: pointer;
-      display: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.1rem;
+      display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
-    .clear-btn.show { display: flex; }
+    .step-num.done { background: var(--success); }
 
-    .paste-btn {
-      background: #1e293b;
-      border: 2px solid var(--card-border);
-      color: #38bdf8;
-      border-radius: 14px;
-      padding: 0 15px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .step-title { font-size: 1.1rem; font-weight: 800; line-height: 1.3; }
+    .step-hint { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
 
-    .paste-btn:active { transform: scale(0.96); }
-
-    /* Bitrate pills */
-    .options-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .options-label {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .pills {
-      display: flex;
-      gap: 6px;
-    }
-
-    .pill {
-      background: var(--bg-soft);
-      border: 1px solid var(--card-border);
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .pill.active {
-      background: rgba(14, 165, 233, 0.2);
-      border-color: var(--primary);
-      color: #38bdf8;
-    }
-
-    /* Buttons */
+    /* ===== Nut bam ===== */
     .btn {
       width: 100%;
+      min-height: 68px;
       border: none;
-      border-radius: 14px;
-      padding: 15px 18px;
+      border-radius: 18px;
+      padding: 14px 18px;
       font-size: 1.05rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      transition: transform 0.12s, opacity 0.2s, background 0.2s;
+      gap: 12px;
       text-decoration: none;
+      text-align: center;
+      line-height: 1.3;
+      transition: transform 0.1s, background 0.15s;
     }
 
+    .btn .ico { font-size: 1.4rem; line-height: 1; }
     .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:active { background: var(--primary-press); }
+
+    .btn-zalo { background: var(--zalo); color: #fff; min-height: 76px; font-size: 1.15rem; }
+    .btn-zalo:active { background: var(--zalo-press); }
+
+    .btn-outline {
+      background: var(--card);
+      color: var(--text);
+      border: 3px solid var(--card-border);
     }
 
-    .btn-zalo {
-      background: linear-gradient(135deg, #0078ff, #005be0);
-      color: #ffffff;
-      box-shadow: 0 8px 20px rgba(0, 104, 255, 0.4);
-      font-size: 1.1rem;
-      padding: 16px 18px;
+    .btn-outline.accent { border-color: var(--primary); color: var(--primary); }
+
+    /* ===== O nhap link ===== */
+    .or-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin: 14px 0 10px;
     }
 
-    .btn-secondary {
-      background: #1e293b;
-      border: 1px solid var(--card-border);
-      color: #e2e8f0;
-      padding: 13px 16px;
-      font-size: 0.96rem;
+    .or-line::before, .or-line::after { content: ""; flex: 1; height: 2px; background: var(--card-border); }
+
+    .url-wrap { position: relative; }
+
+    .url-input {
+      width: 100%;
+      min-height: 64px;
+      background: var(--soft);
+      border: 3px solid var(--card-border);
+      border-radius: 16px;
+      color: var(--text);
+      font-size: 0.95rem;
+      padding: 14px 96px 14px 16px;
+      outline: none;
     }
 
-    /* Preview */
+    .url-input:focus { border-color: var(--focus); background: var(--card); }
+    .url-input::placeholder { color: var(--muted); opacity: 0.85; }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: none;
+      background: var(--card-border);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+    }
+
+    .clear-btn.show { display: block; }
+
+    /* ===== Xem truoc bai hat ===== */
     .preview-box {
       display: none;
+      gap: 14px;
       align-items: center;
-      gap: 12px;
-      background: var(--bg-soft);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 10px;
-      margin-bottom: 14px;
+      background: var(--success-soft);
+      border: 2px solid var(--success);
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 14px;
     }
 
     .preview-box.show { display: flex; }
 
     .preview-thumb {
-      width: 84px;
-      height: 62px;
+      width: 110px;
+      height: 82px;
       object-fit: cover;
-      border-radius: 10px;
-      background: #0f172a;
+      border-radius: 12px;
+      background: var(--soft);
       flex-shrink: 0;
     }
 
     .preview-meta { min-width: 0; flex: 1; }
-
+    .preview-found { font-size: 0.8rem; font-weight: 800; color: var(--success); }
     .preview-title {
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       font-weight: 700;
       display: -webkit-box;
-      -webkit-line-clamp: 2;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .preview-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
-    .preview-sub {
-      font-size: 0.78rem;
+    /* ===== Tuy chon chat luong (an mac dinh) ===== */
+    .options {
+      margin-top: 14px;
+      border-radius: 14px;
+    }
+
+    .options summary {
+      cursor: pointer;
+      font-size: 0.85rem;
       color: var(--muted);
-      margin-top: 3px;
+      font-weight: 700;
+      padding: 10px 4px;
+      min-height: 48px;
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      list-style: none;
     }
 
-    .badge-cached {
-      background: rgba(34, 197, 94, 0.2);
-      color: #4ade80;
-      padding: 2px 8px;
-      border-radius: 999px;
+    .options summary::-webkit-details-marker { display: none; }
+    .options summary::before { content: "▸"; font-size: 1rem; transition: transform 0.15s; }
+    .options[open] summary::before { transform: rotate(90deg); }
+
+    .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 4px 0 6px; }
+
+    .pill {
+      min-height: 60px;
+      background: var(--soft);
+      border: 3px solid var(--card-border);
+      color: var(--text);
+      border-radius: 14px;
+      font-size: 0.8rem;
       font-weight: 700;
-      font-size: 0.72rem;
+      cursor: pointer;
+      line-height: 1.25;
     }
 
-    /* Progress */
+    .pill b { display: block; font-size: 0.95rem; }
+    .pill.active { border-color: var(--primary); background: var(--primary-soft); }
+
+    .convert-wrap { margin-top: 16px; }
+
+    /* ===== Tien trinh ===== */
     .progress-card { display: none; }
     .progress-card.show { display: block; }
 
-    .progress-header {
+    .progress-text {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 4px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      font-weight: 700;
-      font-size: 0.95rem;
+      gap: 10px;
     }
+
+    .progress-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
 
     .progress-track {
       width: 100%;
-      height: 14px;
-      background: var(--bg-soft);
+      height: 26px;
+      background: var(--soft);
+      border: 2px solid var(--card-border);
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid var(--card-border);
     }
 
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #0ea5e9, #22c55e);
+      background: var(--primary);
       border-radius: 999px;
       transition: width 0.35s ease;
     }
 
-    /* Error */
+    .progress-pct { text-align: right; font-weight: 900; font-size: 1.1rem; margin-top: 6px; }
+
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border: 4px solid var(--primary-soft);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== Thong bao loi ===== */
     .error-box {
       display: none;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
-      padding: 13px 15px;
-      border-radius: 14px;
-      font-size: 0.92rem;
+      background: var(--danger-soft);
+      border: 3px solid var(--danger);
+      color: var(--text);
+      padding: 16px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
       margin-bottom: 16px;
     }
 
     .error-box.show { display: block; }
+    .error-box strong { color: var(--danger); display: block; margin-bottom: 2px; }
 
-    /* Result */
-    .result-card {
-      display: none;
-      border-color: rgba(34, 197, 94, 0.55);
-      background: linear-gradient(180deg, rgba(34, 197, 94, 0.09) 0%, var(--card) 45%);
-    }
-
+    /* ===== Ket qua ===== */
+    .result-card { display: none; border-color: var(--success); border-width: 3px; }
     .result-card.show { display: block; }
 
-    .result-top {
-      display: flex;
-      gap: 12px;
-      align-items: center;
+    .result-done {
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 900;
+      font-size: 1.1rem;
+      border-radius: 14px;
+      padding: 10px 14px;
       margin-bottom: 14px;
+      text-align: center;
     }
 
+    .result-top { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+
     .result-thumb {
-      width: 72px;
-      height: 72px;
-      border-radius: 12px;
+      width: 84px;
+      height: 84px;
+      border-radius: 14px;
       object-fit: cover;
       flex-shrink: 0;
-      background: var(--bg-soft);
+      background: var(--soft);
     }
 
     .result-info { min-width: 0; flex: 1; }
+    .result-title { font-size: 1rem; font-weight: 800; word-break: break-word; line-height: 1.35; }
+    .result-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
 
-    .result-title {
-      font-size: 1rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-      word-break: break-word;
-    }
+    .listen-label { font-size: 0.85rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
 
-    .result-sub {
-      font-size: 0.82rem;
-      color: #86efac;
-      font-weight: 600;
-    }
+    audio { width: 100%; height: 54px; margin-bottom: 16px; }
 
-    audio {
-      width: 100%;
-      height: 44px;
-      margin-bottom: 14px;
-      border-radius: 12px;
-    }
+    .action-stack { display: flex; flex-direction: column; gap: 12px; }
 
-    .action-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    /* History */
+    /* ===== Danh sach bai gan day ===== */
     .section-title {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .section-title h2 {
-      font-size: 1rem;
-      font-weight: 800;
-    }
-
-    .section-title span {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
       gap: 10px;
+      margin-bottom: 14px;
     }
+
+    .section-title h2 { font-size: 1.1rem; font-weight: 800; }
+    .section-title span { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+
+    .history-list { display: flex; flex-direction: column; gap: 14px; }
 
     .history-empty {
       text-align: center;
       color: var(--muted);
-      font-size: 0.9rem;
-      padding: 18px 8px;
+      font-size: 0.95rem;
+      padding: 22px 8px;
+      background: var(--soft);
+      border-radius: 16px;
     }
 
     .song-item {
-      background: var(--bg-soft);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 11px;
+      background: var(--soft);
+      border: 2px solid var(--card-border);
+      border-radius: 18px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .song-row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
+    .song-row { display: flex; gap: 12px; align-items: center; }
 
     .song-thumb {
-      width: 54px;
-      height: 54px;
-      border-radius: 10px;
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
       object-fit: cover;
-      background: #0f172a;
+      background: var(--card);
       flex-shrink: 0;
     }
 
     .song-meta { min-width: 0; flex: 1; }
-
     .song-name {
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       font-weight: 700;
+      line-height: 1.35;
       display: -webkit-box;
-      -webkit-line-clamp: 2;
+      -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .song-details { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
 
-    .song-details {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .song-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
-    .song-actions {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr auto;
-      gap: 7px;
-    }
+    .song-actions .mini-zalo { grid-column: 1 / -1; }
 
     .mini-btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
+      min-height: 58px;
+      border-radius: 14px;
+      padding: 8px 6px;
+      font-size: 0.85rem;
+      font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
+      white-space: nowrap;
       text-decoration: none;
+      border: 2px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
     }
 
-    .mini-btn:active { transform: scale(0.96); }
-    .mini-zalo { background: var(--zalo); color: #fff; }
-    .mini-play { background: #1e293b; color: #38bdf8; border: 1px solid var(--card-border); }
-    .mini-dl { background: #1e293b; color: #e2e8f0; border: 1px solid var(--card-border); }
-    .mini-del { background: rgba(239, 68, 68, 0.15); color: #fca5a5; padding: 9px 11px; }
+    .mini-btn:active { transform: scale(0.97); }
+    .mini-zalo { background: var(--zalo); border-color: var(--zalo); color: #fff; font-size: 1rem; }
+    .mini-del { color: var(--danger); }
 
-    /* Toast */
+    /* ===== Thong bao nhanh (toast) ===== */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 22px;
-      transform: translateX(-50%) translateY(100px);
-      background: #0f172a;
-      border: 1px solid var(--primary);
-      color: var(--text);
-      padding: 12px 18px;
-      border-radius: 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(160%);
+      background: var(--text);
+      color: var(--bg);
+      padding: 16px 22px;
+      border-radius: 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
       transition: transform 0.25s ease;
       z-index: 999;
-      max-width: 92vw;
+      width: max-content;
+      max-width: calc(100vw - 32px);
       text-align: center;
     }
 
     .toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* Modals */
+    /* ===== Hop thoai ===== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 10, 20, 0.8);
-      backdrop-filter: blur(4px);
+      background: rgba(20, 17, 15, 0.6);
       display: none;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
       z-index: 1000;
     }
+
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; } }
 
     .modal-backdrop.show { display: flex; }
 
     .modal {
       background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
-      padding: 20px;
+      border-radius: 24px;
+      padding: 22px 20px;
       width: 100%;
-      max-width: 460px;
-      max-height: 85vh;
+      max-width: 520px;
+      max-height: 90vh;
       overflow-y: auto;
     }
 
-    .modal h3 {
-      font-size: 1.12rem;
-      margin-bottom: 12px;
-    }
-
-    .modal p, .modal li {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      margin-bottom: 8px;
-    }
-
-    .modal ol { padding-left: 20px; margin-bottom: 14px; }
+    .modal h3 { font-size: 1.2rem; margin-bottom: 12px; line-height: 1.3; }
+    .modal h4 { font-size: 1rem; margin: 16px 0 8px; color: var(--primary); }
+    .modal p, .modal li { font-size: 0.95rem; margin-bottom: 8px; }
+    .modal ol { padding-left: 1.3em; margin-bottom: 10px; }
+    .modal .btn { margin-top: 10px; }
 
     .pin-input {
       width: 100%;
-      background: var(--bg-soft);
-      border: 2px solid var(--card-border);
-      border-radius: 14px;
+      min-height: 76px;
+      background: var(--soft);
+      border: 3px solid var(--card-border);
+      border-radius: 18px;
       color: var(--text);
-      font-size: 1.35rem;
+      font-size: 1.8rem;
+      font-weight: 800;
       text-align: center;
-      letter-spacing: 0.3em;
-      padding: 14px;
-      margin-bottom: 12px;
+      letter-spacing: 0.4em;
+      padding: 10px;
+      margin: 8px 0 12px;
       outline: none;
     }
 
-    .pin-input:focus { border-color: var(--primary); }
+    .pin-input:focus { border-color: var(--focus); }
+
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="header">
       <div class="brand">
-        <img src="/static/apple-touch-icon.png?v=3" alt="Logo Karaoke Zalo" />
+        <img src="/static/apple-touch-icon.png?v=4" alt="" />
         <div>
-          <h1>Karaoke MP3 → Zalo</h1>
-          <p>Dùng nội bộ gia đình • Giữ âm lượng chuẩn</p>
+          <h1>Karaoke → Zalo</h1>
+          <p>Biến link YouTube thành file nhạc</p>
         </div>
       </div>
-      <button class="help-btn" id="openHelpBtn">Hướng dẫn</button>
+      <div class="top-actions">
+        <button type="button" class="top-btn" id="textSizeBtn" aria-pressed="false" title="Phóng to chữ">
+          <span class="big-a">A</span><span>+</span>
+          <span class="visually-hidden">Chữ to hơn</span>
+        </button>
+        <button type="button" class="top-btn" id="openHelpBtn">Hướng dẫn</button>
+      </div>
     </header>
 
-    <div class="error-box" id="errorBox"></div>
+    <div class="error-box" id="errorBox" role="alert"></div>
 
-    <!-- Form nhap link -->
-    <section class="card">
-      <label class="label" for="urlInput">Dán link Karaoke YouTube vào đây:</label>
-      <div class="input-row">
-        <div class="url-wrap">
-          <input
-            type="text"
-            id="urlInput"
-            class="url-input"
-            placeholder="https://youtu.be/..."
-            autocomplete="off"
-            inputmode="url"
-          />
-          <button type="button" class="clear-btn" id="clearBtn" title="Xóa">×</button>
+    <!-- BUOC 1 + 2: Dan link va tao file -->
+    <section class="card" id="inputCard">
+      <div class="step-head">
+        <div class="step-num">1</div>
+        <div>
+          <div class="step-title">Dán link bài hát</div>
+          <div class="step-hint">Chép link từ YouTube rồi bấm nút dưới đây</div>
         </div>
-        <button type="button" class="paste-btn" id="pasteBtn">Dán link</button>
       </div>
 
-      <div class="preview-box" id="previewBox">
-        <img id="previewThumb" class="preview-thumb" alt="Ảnh bìa" />
+      <button type="button" class="btn btn-outline accent" id="pasteBtn">
+        <span class="ico">📋</span><span>Dán link đã chép</span>
+      </button>
+
+      <div class="or-line">hoặc tự dán vào ô</div>
+
+      <label class="visually-hidden" for="urlInput">Link YouTube</label>
+      <div class="url-wrap">
+        <input
+          type="text"
+          id="urlInput"
+          class="url-input"
+          placeholder="Link YouTube…"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          inputmode="url"
+        />
+        <button type="button" class="clear-btn" id="clearBtn">Xóa</button>
+      </div>
+
+      <div class="preview-box" id="previewBox" aria-live="polite">
+        <img id="previewThumb" class="preview-thumb" alt="" />
         <div class="preview-meta">
+          <div class="preview-found">✓ Đã tìm thấy bài</div>
           <div class="preview-title" id="previewTitle"></div>
           <div class="preview-sub" id="previewSub"></div>
         </div>
       </div>
 
-      <div class="options-row">
-        <span class="options-label">Chất lượng MP3:</span>
-        <div class="pills" id="bitratePills">
-          <button type="button" class="pill" data-bitrate="128">128k (Nhẹ)</button>
-          <button type="button" class="pill active" data-bitrate="192">192k (Chuẩn)</button>
-          <button type="button" class="pill" data-bitrate="320">320k (Cao)</button>
+      <div class="convert-wrap">
+        <div class="step-head">
+          <div class="step-num">2</div>
+          <div class="step-title">Bấm để tạo file nhạc</div>
         </div>
+        <button type="button" class="btn btn-primary" id="convertBtn">
+          <span class="ico">🎵</span><span>Tạo file nhạc MP3</span>
+        </button>
       </div>
 
-      <button type="button" class="btn btn-primary" id="convertBtn">
-        <span>🎵</span>
-        <span>Chuyển sang MP3 ngay</span>
-      </button>
+      <details class="options">
+        <summary>Chất lượng âm thanh (không cần đổi)</summary>
+        <div class="pills" id="bitratePills">
+          <button type="button" class="pill" data-bitrate="128"><b>Nhẹ</b>128k</button>
+          <button type="button" class="pill active" data-bitrate="192"><b>Chuẩn</b>192k</button>
+          <button type="button" class="pill" data-bitrate="320"><b>Cao</b>320k</button>
+        </div>
+      </details>
     </section>
 
     <!-- Tien trinh -->
-    <section class="card progress-card" id="progressCard">
-      <div class="progress-header">
-        <span id="progressText">Đang xử lý...</span>
-        <span id="progressPct">0%</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-bar" id="progressBar"></div>
-      </div>
+    <section class="card progress-card" id="progressCard" aria-live="polite">
+      <div class="progress-text"><span class="spinner"></span><span id="progressText">Đang xử lý…</span></div>
+      <div class="progress-sub">Vui lòng chờ khoảng 10–30 giây, không cần bấm gì thêm.</div>
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="progress-pct" id="progressPct">0%</div>
     </section>
 
-    <!-- Ket qua -->
+    <!-- BUOC 3: Ket qua -->
     <section class="card result-card" id="resultCard">
+      <div class="step-head">
+        <div class="step-num done">3</div>
+        <div class="step-title">Gửi bài hát qua Zalo</div>
+      </div>
+
+      <div class="result-done">✅ Xong rồi! File nhạc đã sẵn sàng</div>
+
       <div class="result-top">
-        <img id="resultThumb" class="result-thumb" alt="Ảnh bìa" />
+        <img id="resultThumb" class="result-thumb" alt="" />
         <div class="result-info">
           <div class="result-title" id="resultTitle"></div>
           <div class="result-sub" id="resultSub"></div>
         </div>
       </div>
 
+      <div class="listen-label">Nghe thử:</div>
       <audio id="audioPlayer" controls preload="metadata"></audio>
 
       <div class="action-stack">
         <button type="button" class="btn btn-zalo" id="shareZaloBtn">
-          <span>📤</span>
-          <span>Gửi lên Zalo ngay</span>
+          <span class="ico">📤</span><span>Gửi qua Zalo</span>
         </button>
-        <a id="downloadLink" class="btn btn-secondary" download>
-          <span>⬇️</span>
-          <span>Tải file MP3 về máy</span>
+        <a id="downloadLink" class="btn btn-outline" download>
+          <span class="ico">⬇️</span><span>Lưu file vào máy</span>
         </a>
+        <button type="button" class="btn btn-outline" id="newSongBtn">
+          <span class="ico">➕</span><span>Làm bài khác</span>
+        </button>
       </div>
     </section>
 
-    <!-- Lich su gia dinh -->
+    <!-- Danh sach bai gan day -->
     <section class="card">
       <div class="section-title">
-        <h2>Bài hát gần đây</h2>
+        <h2>Bài đã làm gần đây</h2>
         <span id="historyCount">0 bài</span>
       </div>
       <div class="history-list" id="historyList">
-        <div class="history-empty">Chưa có bài karaoke nào. Hãy dán link YouTube ở trên nhé!</div>
+        <div class="history-empty">Chưa có bài nào. Hãy dán link YouTube ở trên nhé!</div>
       </div>
     </section>
   </div>
 
-  <!-- Toast -->
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Help Modal -->
+  <!-- Huong dan -->
   <div class="modal-backdrop" id="helpModal">
-    <div class="modal">
-      <h3>📱 Cách cài & dùng nhanh trên iPhone</h3>
-      <p><strong>Cách 1: Đưa ra Màn hình chính iPhone như App thật</strong></p>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <h3 id="helpTitle">📖 Cách dùng</h3>
+
+      <h4>Dùng hằng ngày (3 bước)</h4>
       <ol>
-        <li>Mở link này bằng <strong>Safari</strong> trên iPhone.</li>
-        <li>Bấm nút <strong>Chia sẻ (ô vuông có mũi tên chỉ lên)</strong> ở thanh dưới cùng Safari.</li>
-        <li>Kéo xuống chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.</li>
-        <li>Khi chuyển MP3 xong, bấm <strong>"Gửi lên Zalo ngay"</strong> → chọn biểu tượng <strong>Zalo</strong> → chọn nhóm gia đình hoặc người nhận!</li>
+        <li>Trong YouTube, bấm <strong>Chia sẻ</strong> → <strong>Sao chép đường liên kết</strong>.</li>
+        <li>Mở ứng dụng này, bấm <strong>“Dán link đã chép”</strong> rồi <strong>“Tạo file nhạc MP3”</strong>.</li>
+        <li>Chờ báo <strong>“Xong rồi”</strong>, bấm <strong>“Gửi qua Zalo”</strong> → chọn <strong>Zalo</strong> → chọn người hoặc nhóm.</li>
       </ol>
-      <p><strong>Cách 2: Bấm Chia sẻ thẳng từ trong App YouTube trên iPhone (Phím tắt 30 giây)</strong></p>
-      <ol>
-        <li>Mở app <strong>Phím tắt (Shortcuts)</strong> có sẵn trên iPhone → bấm dấu <strong>+</strong> góc phải trên.</li>
-        <li>Bấm chữ <strong>(i)</strong> ở dưới cùng → bật <strong>"Hiển thị trong Bảng chia sẻ"</strong>.</li>
-        <li>Thêm tác vụ <strong>"Mở URL" (Open URLs)</strong> và ghép đường dẫn gốc bên dưới với <em>Đầu vào Phím tắt</em>:</li>
-      </ol>
-      <button type="button" class="btn btn-secondary" id="copyShortcutUrlBtn" style="margin-bottom: 12px;">
-        📋 Sao chép link gốc cho Phím tắt iPhone
+
+      <h4>Đưa ra màn hình chính (chỉ làm 1 lần)</h4>
+      <p><strong>iPhone:</strong> mở bằng Safari → bấm nút Chia sẻ (ô vuông có mũi tên lên) → <strong>Thêm vào MH chính</strong>.</p>
+      <p><strong>Android:</strong> mở bằng Chrome → bấm dấu <strong>⋮</strong> → <strong>Thêm vào màn hình chính</strong>. Sau đó trong YouTube bấm <strong>Chia sẻ</strong> → chọn <strong>Karaoke MP3</strong> là tự làm luôn.</p>
+
+      <h4>Dành cho người cài đặt (iPhone nâng cao)</h4>
+      <p>Tạo Phím tắt có “Hiển thị trong Bảng chia sẻ” + tác vụ <em>Mở URL</em> ghép link dưới đây với <em>Đầu vào Phím tắt</em>.</p>
+      <button type="button" class="btn btn-outline" id="copyShortcutUrlBtn">
+        <span class="ico">📋</span><span>Chép link cho Phím tắt</span>
       </button>
+
       <button type="button" class="btn btn-primary" id="closeHelpBtn">Đã hiểu</button>
     </div>
   </div>
 
-  <!-- PIN Modal -->
+  <!-- Ma PIN -->
   <div class="modal-backdrop" id="pinModal">
-    <div class="modal">
-      <h3>🔒 Nhập mã PIN gia đình</h3>
-      <p>Chỉ cần nhập 1 lần, điện thoại sẽ tự ghi nhớ cho các lần sau.</p>
-      <input type="password" id="pinInput" class="pin-input" placeholder="••••" inputmode="numeric" />
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+      <h3 id="pinTitle">🔒 Nhập mã PIN gia đình</h3>
+      <p>Chỉ cần nhập 1 lần, điện thoại sẽ tự nhớ.</p>
+      <label class="visually-hidden" for="pinInput">Mã PIN</label>
+      <input type="password" id="pinInput" class="pin-input" placeholder="••••" inputmode="numeric" autocomplete="off" />
       <div class="error-box" id="pinError"></div>
       <button type="button" class="btn btn-primary" id="pinSubmitBtn">Mở khóa</button>
     </div>
@@ -733,7 +777,25 @@
 
     const $ = (id) => document.getElementById(id);
 
-    function showToast(msg, duration = 3200) {
+    const ZALO_BTN_READY = `<span class="ico">📤</span><span>Gửi qua Zalo</span>`;
+    const ZALO_BTN_LOADING = `<span class="ico">⏳</span><span>Đang chuẩn bị… chờ chút</span>`;
+    const CONVERT_BTN_READY = `<span class="ico">🎵</span><span>Tạo file nhạc MP3</span>`;
+    const CONVERT_BTN_BUSY = `<span class="ico">⏳</span><span>Đang tạo… vui lòng chờ</span>`;
+
+    // ===== Co chu =====
+    function applyTextSize(big) {
+      document.documentElement.classList.toggle("big-text", big);
+      $("textSizeBtn").setAttribute("aria-pressed", String(big));
+    }
+    try { applyTextSize(localStorage.getItem("karaoke_big_text") === "1"); } catch (_) {}
+    $("textSizeBtn").addEventListener("click", () => {
+      const big = !document.documentElement.classList.contains("big-text");
+      applyTextSize(big);
+      try { localStorage.setItem("karaoke_big_text", big ? "1" : "0"); } catch (_) {}
+      showToast(big ? "Đã phóng to chữ" : "Đã trả chữ về cỡ thường");
+    });
+
+    function showToast(msg, duration = 4000) {
       const el = $("toast");
       el.textContent = msg;
       el.classList.add("show");
@@ -745,18 +807,24 @@
       const box = $("errorBox");
       if (!msg) {
         box.classList.remove("show");
-        box.textContent = "";
+        box.innerHTML = "";
         return;
       }
-      box.textContent = "⚠️ " + msg;
+      box.innerHTML = `<strong>⚠️ Chưa làm được</strong>${escapeHtml(msg)}`;
       box.classList.add("show");
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function setConvertBusy(busy) {
+      $("convertBtn").disabled = busy;
+      $("convertBtn").innerHTML = busy ? CONVERT_BTN_BUSY : CONVERT_BTN_READY;
     }
 
     function formatDuration(sec) {
       sec = Number(sec) || 0;
       const m = Math.floor(sec / 60);
       const s = sec % 60;
-      return `${m}:${String(s).padStart(2, "0")}`;
+      return `${m} phút ${String(s).padStart(2, "0")} giây`;
     }
 
     function formatSize(bytes) {
@@ -788,14 +856,26 @@
       return match ? match[0].replace(/[.,);!?]+$/, "") : text.trim();
     }
 
+    function isYoutubeUrl(url) {
+      return !!url && (url.includes("youtube.com") || url.includes("youtu.be"));
+    }
+
     function updateClearBtn() {
       $("clearBtn").classList.toggle("show", $("urlInput").value.trim().length > 0);
     }
 
-    // Preview thong tin bai hat tu dong khi dan link
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Xem truoc thong tin bai hat khi dan link
     async function triggerPreview(rawValue) {
       const url = extractYoutubeFromText(rawValue);
-      if (!url || (!url.includes("youtube.com") && !url.includes("youtu.be"))) {
+      if (!isYoutubeUrl(url)) {
         $("previewBox").classList.remove("show");
         return;
       }
@@ -812,21 +892,10 @@
 
         $("previewThumb").src = info.thumbnail_url || "/static/icon.svg";
         $("previewTitle").textContent = info.title;
-        $("previewSub").innerHTML = `
-          <span>⏱ ${formatDuration(info.duration)}</span>
-          ${info.channel ? `<span>• ${escapeHtml(info.channel)}</span>` : ""}
-          ${data.cached ? `<span class="badge-cached">✓ Đã có sẵn</span>` : ""}
-        `;
+        $("previewSub").textContent =
+          `Dài ${formatDuration(info.duration)}` + (data.cached ? " • Đã có sẵn, làm ngay" : "");
         $("previewBox").classList.add("show");
       } catch (_) {}
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
     }
 
     function setProgress(pct, text) {
@@ -838,19 +907,15 @@
 
     async function preloadMp3File(song) {
       if (!song || !song.video_id) return null;
-      if (state.cachedFiles.has(song.video_id)) {
-        return state.cachedFiles.get(song.video_id);
-      }
-      if (state.preloadingIds.has(song.video_id)) {
-        return state.preloadingIds.get(song.video_id);
-      }
+      if (state.cachedFiles.has(song.video_id)) return state.cachedFiles.get(song.video_id);
+      if (state.preloadingIds.has(song.video_id)) return state.preloadingIds.get(song.video_id);
       const promise = (async () => {
         try {
           const res = await apiFetch(song.download_url);
-          if (!res.ok) throw new Error("Không tải được file MP3 từ máy chủ.");
+          if (!res.ok) throw new Error("Không tải được file nhạc từ máy chủ.");
           const blob = await res.blob();
           const mp3File = new File([blob], song.file_name, { type: "audio/mpeg" });
-          // Giu toi da 5 file trong RAM tren iPhone de tiet kiem bo nho
+          // Giu toi da 5 file trong RAM de tiet kiem bo nho dien thoai
           if (state.cachedFiles.size >= 5) {
             const oldestKey = state.cachedFiles.keys().next().value;
             state.cachedFiles.delete(oldestKey);
@@ -869,8 +934,8 @@
       state.currentSong = song;
       $("progressCard").classList.remove("show");
       $("resultThumb").src = song.thumbnail_url || "/static/apple-touch-icon.png";
-      $("resultTitle").textContent = song.file_name;
-      $("resultSub").textContent = `✓ MP3 ${song.bitrate}kbps • ${formatSize(song.file_size)} • ${formatDuration(song.duration)}`;
+      $("resultTitle").textContent = song.title || song.file_name;
+      $("resultSub").textContent = `Dài ${formatDuration(song.duration)} • ${formatSize(song.file_size)}`;
 
       const player = $("audioPlayer");
       player.src = withPinQuery(song.stream_url);
@@ -880,24 +945,30 @@
       $("downloadLink").setAttribute("download", song.file_name);
 
       $("resultCard").classList.add("show");
-      $("resultCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
 
-      // Nap san file MP3 vao RAM de Safari tren iPhone mo bang Share Zalo tuc thi (0ms)
+      // Nap san file MP3 vao RAM de bang Chia se (Zalo) mo ngay khi bam
       const shareBtn = $("shareZaloBtn");
       if (!state.cachedFiles.has(song.video_id)) {
-        shareBtn.innerHTML = `<span>⏳</span><span>Đang chuẩn bị file cho Zalo...</span>`;
+        shareBtn.innerHTML = ZALO_BTN_LOADING;
         preloadMp3File(song)
-          .then(() => {
+          .catch(() => {})
+          .finally(() => {
             if (state.currentSong && state.currentSong.video_id === song.video_id) {
-              shareBtn.innerHTML = `<span>📤</span><span>Gửi lên Zalo ngay</span>`;
+              shareBtn.innerHTML = ZALO_BTN_READY;
             }
-          })
-          .catch(() => {
-            shareBtn.innerHTML = `<span>📤</span><span>Gửi lên Zalo ngay</span>`;
           });
       } else {
-        shareBtn.innerHTML = `<span>📤</span><span>Gửi lên Zalo ngay</span>`;
+        shareBtn.innerHTML = ZALO_BTN_READY;
       }
+    }
+
+    function onConvertDone(song, msg) {
+      setConvertBusy(false);
+      showResult(song);
+      showToast(msg);
+      if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      loadHistory();
     }
 
     async function startConvert(autoUrl) {
@@ -905,7 +976,7 @@
       const raw = autoUrl || $("urlInput").value.trim();
       const url = extractYoutubeFromText(raw);
       if (!url) {
-        showError("Hãy dán link Karaoke YouTube trước nhé!");
+        showError("Chưa có link. Hãy bấm “Dán link đã chép” trước nhé!");
         return;
       }
       $("urlInput").value = url;
@@ -916,9 +987,10 @@
         state.activeEventSource = null;
       }
 
-      $("convertBtn").disabled = true;
+      setConvertBusy(true);
       $("resultCard").classList.remove("show");
-      setProgress(5, "Đang gửi yêu cầu...");
+      setProgress(5, "Đang gửi yêu cầu…");
+      $("progressCard").scrollIntoView({ behavior: "smooth", block: "center" });
 
       try {
         const res = await apiFetch("/api/convert", {
@@ -927,46 +999,36 @@
           body: JSON.stringify({ url, bitrate: state.bitrate }),
         });
         const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.detail || "Không thể xử lý link này.");
-        }
+        if (!res.ok) throw new Error(data.detail || "Không xử lý được link này.");
 
         if (data.status === "done" && data.song) {
-          showResult(data.song);
-          showToast("Bài hát đã có sẵn — tải ngay trong 1 giây!");
-          $("convertBtn").disabled = false;
-          loadHistory();
+          onConvertDone(data.song, "Bài này đã có sẵn — xong ngay!");
           return;
         }
-
         listenJobProgress(data.job_id);
       } catch (err) {
         $("progressCard").classList.remove("show");
+        setConvertBusy(false);
         showError(err.message || "Có lỗi xảy ra.");
-        $("convertBtn").disabled = false;
       }
     }
 
     function listenJobProgress(jobId) {
-      const sseUrl = withPinQuery(`/api/jobs/${jobId}/events`);
-      const es = new EventSource(sseUrl);
+      const es = new EventSource(withPinQuery(`/api/jobs/${jobId}/events`));
       state.activeEventSource = es;
 
       es.onmessage = (event) => {
         try {
           const job = JSON.parse(event.data);
-          setProgress(job.progress || 10, job.message || "Đang xử lý...");
+          setProgress(job.progress || 10, job.message || "Đang xử lý…");
           if (job.status === "done" && job.song) {
             es.close();
             state.activeEventSource = null;
-            $("convertBtn").disabled = false;
-            showResult(job.song);
-            showToast("Đã tạo xong file MP3! Bấm 'Gửi lên Zalo ngay'");
-            loadHistory();
+            onConvertDone(job.song, "Xong rồi! Bấm nút xanh “Gửi qua Zalo”");
           } else if (job.status === "error") {
             es.close();
             state.activeEventSource = null;
-            $("convertBtn").disabled = false;
+            setConvertBusy(false);
             $("progressCard").classList.remove("show");
             showError(job.error || job.message || "Chuyển đổi thất bại.");
           }
@@ -976,7 +1038,7 @@
       es.onerror = () => {
         es.close();
         state.activeEventSource = null;
-        // Fallback polling neu SSE bi ngat qua mang di dong
+        // Du phong: hoi lai tung giay neu mang di dong lam dut ket noi
         pollJobFallback(jobId);
       };
     }
@@ -984,23 +1046,20 @@
     async function pollJobFallback(jobId) {
       try {
         const res = await apiFetch(`/api/jobs/${jobId}`);
-        if (!res.ok) throw new Error("Mất kết nối máy chủ.");
+        if (!res.ok) throw new Error("Mất kết nối máy chủ. Hãy bấm tạo lại.");
         const job = await res.json();
-        setProgress(job.progress || 15, job.message || "Đang xử lý...");
+        setProgress(job.progress || 15, job.message || "Đang xử lý…");
         if (job.status === "done" && job.song) {
-          $("convertBtn").disabled = false;
-          showResult(job.song);
-          showToast("Đã tạo xong file MP3!");
-          loadHistory();
+          onConvertDone(job.song, "Xong rồi! Bấm nút xanh “Gửi qua Zalo”");
         } else if (job.status === "error") {
-          $("convertBtn").disabled = false;
+          setConvertBusy(false);
           $("progressCard").classList.remove("show");
           showError(job.error || "Chuyển đổi thất bại.");
         } else {
           setTimeout(() => pollJobFallback(jobId), 1000);
         }
       } catch (err) {
-        $("convertBtn").disabled = false;
+        setConvertBusy(false);
         $("progressCard").classList.remove("show");
         showError(err.message);
       }
@@ -1009,40 +1068,35 @@
     async function shareSongToZalo(song) {
       if (!song || state.sharingBusy) return;
 
-      // Neu file da nap san trong RAM -> goi navigator.share NGAY LAP TUC (dong bo voi cu cham tren iPhone Safari!)
+      // File da nap san -> mo bang chia se ngay (giu duoc "cu cham" tren Safari iPhone)
       const readyFile = state.cachedFiles.get(song.video_id);
-      if (readyFile) {
-        if (navigator.canShare && navigator.canShare({ files: [readyFile] })) {
-          try {
-            state.sharingBusy = true;
-            // Chi truyen { files } thuan tuy de Zalo tren iPhone nhan dung 1 file MP3 sach
-            await navigator.share({ files: [readyFile] });
-            showToast("Đã mở bảng chia sẻ — hãy chọn Zalo!");
-          } catch (err) {
-            if (!err || err.name !== "AbortError") {
-              showError(err.message || "Không thể mở bảng chia sẻ.");
-            }
-          } finally {
-            state.sharingBusy = false;
-          }
-          return;
+      if (readyFile && navigator.canShare && navigator.canShare({ files: [readyFile] })) {
+        try {
+          state.sharingBusy = true;
+          await navigator.share({ files: [readyFile] });
+          showToast("Hãy chọn Zalo rồi chọn người nhận");
+        } catch (err) {
+          if (!err || err.name !== "AbortError") showError(err.message || "Không mở được bảng chia sẻ.");
+        } finally {
+          state.sharingBusy = false;
         }
+        return;
       }
 
-      // Neu bam tu danh sach Lich su (chua nap san file)
+      // Bam tu danh sach bai cu (file chua nap san)
       state.sharingBusy = true;
-      showToast("Đang nạp file MP3...", 4000);
+      showToast("Đang chuẩn bị file nhạc…", 5000);
       try {
         const mp3File = await preloadMp3File(song);
         if (navigator.canShare && navigator.canShare({ files: [mp3File] })) {
           try {
             await navigator.share({ files: [mp3File] });
-            showToast("Đã mở bảng chia sẻ — hãy chọn Zalo!");
+            showToast("Hãy chọn Zalo rồi chọn người nhận");
           } catch (shareErr) {
             if (shareErr && shareErr.name === "NotAllowedError") {
-              // Safari iPhone het han user-gesture sau khi doi tai mang -> file da co trong RAM, cham 1 lan nua la mo ngay!
+              // Safari het han thao tac cham sau khi cho tai mang -> file da san, cham lai la mo ngay
               showResult(song);
-              showToast("File đã nạp xong! Hãy chạm 'Gửi lên Zalo ngay' 1 lần nữa để mở Zalo.", 4500);
+              showToast("File đã sẵn sàng! Bấm “Gửi qua Zalo” thêm 1 lần nữa.", 6000);
             } else if (!shareErr || shareErr.name !== "AbortError") {
               throw shareErr;
             }
@@ -1056,15 +1110,10 @@
           a.click();
           a.remove();
           URL.revokeObjectURL(url);
-          showToast(
-            "Đã tải file MP3 về máy! (Trên iPhone hãy mở bằng link HTTPS để gửi thẳng sang Zalo)",
-            5200
-          );
+          showToast("Đã lưu file nhạc vào máy. Mở Zalo và gửi file này.", 6000);
         }
       } catch (err) {
-        if (!err || err.name !== "AbortError") {
-          showError(err.message || "Không thể chia sẻ file.");
-        }
+        if (!err || err.name !== "AbortError") showError(err.message || "Không chia sẻ được file.");
       } finally {
         state.sharingBusy = false;
       }
@@ -1080,7 +1129,7 @@
 
         const list = $("historyList");
         if (songs.length === 0) {
-          list.innerHTML = `<div class="history-empty">Chưa có bài karaoke nào. Hãy dán link YouTube ở trên nhé!</div>`;
+          list.innerHTML = `<div class="history-empty">Chưa có bài nào. Hãy dán link YouTube ở trên nhé!</div>`;
           return;
         }
 
@@ -1093,14 +1142,14 @@
               <img class="song-thumb" src="${escapeHtml(song.thumbnail_url || "/static/icon.svg")}" alt="" loading="lazy" />
               <div class="song-meta">
                 <div class="song-name">${escapeHtml(song.title)}</div>
-                <div class="song-details">${formatDuration(song.duration)} • ${formatSize(song.file_size)} • ${song.bitrate}k</div>
+                <div class="song-details">Dài ${formatDuration(song.duration)}</div>
               </div>
             </div>
             <div class="song-actions">
-              <button type="button" class="mini-btn mini-zalo">📤 Gửi Zalo</button>
+              <button type="button" class="mini-btn mini-zalo">📤 Gửi qua Zalo</button>
               <button type="button" class="mini-btn mini-play">▶️ Nghe</button>
-              <a class="mini-btn mini-dl" href="${escapeHtml(withPinQuery(song.download_url))}" download="${escapeHtml(song.file_name)}">⬇️ Tải</a>
-              <button type="button" class="mini-btn mini-del" title="Xóa">🗑️</button>
+              <a class="mini-btn mini-dl" href="${escapeHtml(withPinQuery(song.download_url))}" download="${escapeHtml(song.file_name)}">⬇️ Lưu</a>
+              <button type="button" class="mini-btn mini-del">🗑️ Xóa</button>
             </div>
           `;
 
@@ -1110,7 +1159,7 @@
             $("audioPlayer").play().catch(() => {});
           });
           item.querySelector(".mini-del").addEventListener("click", async () => {
-            if (!confirm(`Xóa bài "${song.title}" khỏi danh sách?`)) return;
+            if (!confirm(`Xóa bài này khỏi danh sách?\n\n${song.title}`)) return;
             await apiFetch(`/api/songs/${encodeURIComponent(song.video_id)}`, { method: "DELETE" });
             if (state.currentSong && state.currentSong.video_id === song.video_id) {
               $("resultCard").classList.remove("show");
@@ -1124,7 +1173,17 @@
       } catch (_) {}
     }
 
-    // Event bindings
+    function resetForNewSong() {
+      $("urlInput").value = "";
+      updateClearBtn();
+      $("previewBox").classList.remove("show");
+      $("resultCard").classList.remove("show");
+      $("audioPlayer").pause();
+      showError("");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ===== Gan su kien =====
     $("urlInput").addEventListener("input", () => {
       updateClearBtn();
       clearTimeout(state.previewTimer);
@@ -1144,20 +1203,21 @@
     });
 
     $("pasteBtn").addEventListener("click", async () => {
+      showError("");
       try {
         const text = await navigator.clipboard.readText();
         const url = extractYoutubeFromText(text);
-        if (!url) {
-          showToast("Bộ nhớ tạm đang trống.");
+        if (!isYoutubeUrl(url)) {
+          showToast("Chưa chép link YouTube. Vào YouTube bấm Chia sẻ → Sao chép.", 6000);
           return;
         }
         $("urlInput").value = url;
         updateClearBtn();
         triggerPreview(url);
-        showToast("Đã dán link YouTube!");
+        showToast("Đã dán link! Giờ bấm “Tạo file nhạc MP3”");
       } catch (_) {
         $("urlInput").focus();
-        showToast("Hãy nhấn giữ vào ô nhập rồi chọn Dán (Paste).");
+        showToast("Hãy chạm giữ vào ô bên dưới rồi chọn “Dán”.", 6000);
       }
     });
 
@@ -1171,6 +1231,7 @@
 
     $("convertBtn").addEventListener("click", () => startConvert());
     $("shareZaloBtn").addEventListener("click", () => shareSongToZalo(state.currentSong));
+    $("newSongBtn").addEventListener("click", resetForNewSong);
 
     $("openHelpBtn").addEventListener("click", () => $("helpModal").classList.add("show"));
     $("closeHelpBtn").addEventListener("click", () => $("helpModal").classList.remove("show"));
@@ -1178,16 +1239,16 @@
       const base = `${window.location.origin}/?url=`;
       try {
         await navigator.clipboard.writeText(base);
-        showToast("Đã sao chép: " + base);
+        showToast("Đã chép: " + base);
       } catch (_) {
-        prompt("Sao chép đường dẫn này cho Phím tắt iPhone:", base);
+        prompt("Chép đường dẫn này cho Phím tắt iPhone:", base);
       }
     });
     $("helpModal").addEventListener("click", (e) => {
       if (e.target === $("helpModal")) $("helpModal").classList.remove("show");
     });
 
-    $("pinSubmitBtn").addEventListener("click", async () => {
+    async function submitPin() {
       const pin = $("pinInput").value.trim();
       $("pinError").classList.remove("show");
       try {
@@ -1197,7 +1258,7 @@
           body: JSON.stringify({ pin }),
         });
         if (!res.ok) {
-          $("pinError").textContent = "Mã PIN không đúng, vui lòng thử lại.";
+          $("pinError").textContent = "Mã PIN chưa đúng, thử lại nhé.";
           $("pinError").classList.add("show");
           return;
         }
@@ -1205,20 +1266,24 @@
         localStorage.setItem("karaoke_family_pin", pin);
         $("pinModal").classList.remove("show");
         initAppAfterAuth();
-      } catch (err) {
-        $("pinError").textContent = "Lỗi kết nối máy chủ.";
+      } catch (_) {
+        $("pinError").textContent = "Không kết nối được máy chủ.";
         $("pinError").classList.add("show");
       }
+    }
+
+    $("pinSubmitBtn").addEventListener("click", submitPin);
+    $("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") submitPin();
     });
 
     function handleIncomingShareParams() {
       const params = new URLSearchParams(window.location.search);
       const sharedRaw = params.get("url") || params.get("text") || params.get("title") || "";
       const ytUrl = extractYoutubeFromText(sharedRaw);
-      if (ytUrl && (ytUrl.includes("youtube.com") || ytUrl.includes("youtu.be"))) {
+      if (isYoutubeUrl(ytUrl)) {
         $("urlInput").value = ytUrl;
         updateClearBtn();
-        // Xoa query tren thanh dia chi cho gon
         window.history.replaceState({}, document.title, "/");
         triggerPreview(ytUrl);
         startConvert(ytUrl);
@@ -1255,7 +1320,7 @@
         }
         initAppAfterAuth();
       } catch (_) {
-        showError("Không kết nối được với máy chủ Karaoke.");
+        showError("Không kết nối được máy chủ. Kiểm tra mạng rồi mở lại.");
       }
     }
 
