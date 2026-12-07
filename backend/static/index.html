@@ -79,6 +79,14 @@
     .container { max-width: 600px; margin: 0 auto; }
 
     button, a, input { font: inherit; }
+
+    /* Cham giu vao nut khong bi boi chon chu / hien menu - chi o nhap link moi cho chon */
+    button, a, summary, img, .step-head, .toast, .section-title, .result-done {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    button, a, summary { touch-action: manipulation; }
     :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
 
     /* ===== Dau trang ===== */
@@ -1242,9 +1250,15 @@
 
     // Dan link xong la tu tao file luon (bot 1 buoc cho nguoi lon tuoi)
     function acceptPastedText(text) {
+      text = (text || "").trim();
       const url = extractYoutubeFromText(text);
       if (!isYoutubeUrl(url)) {
-        showToast("Chưa chép link YouTube. Vào YouTube bấm Chia sẻ → Sao chép liên kết.", 6000);
+        if (!text) {
+          showToast("Bộ nhớ tạm đang trống. Vào YouTube bấm Chia sẻ → Sao chép liên kết.", 7000);
+        } else {
+          const preview = text.length > 40 ? text.slice(0, 40) + "…" : text;
+          showToast(`Đã chép “${preview}” — không phải link YouTube.`, 7000);
+        }
         return false;
       }
       $("pasteHelp").classList.remove("show");
@@ -1257,23 +1271,46 @@
 
     // iPhone: o nhap co su kien "paste" khi nguoi dung cham giu -> Dan
     $("urlInput").addEventListener("paste", (e) => {
-      const text = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+      const cd = e.clipboardData || window.clipboardData;
+      const text = cd ? cd.getData("text") || cd.getData("text/uri-list") || cd.getData("URL") : "";
       if (isYoutubeUrl(extractYoutubeFromText(text))) {
         e.preventDefault();
         acceptPastedText(text);
       }
     });
 
+    // Doc bo nho tam. App YouTube tren iPhone chep link dang "duong link" (text/uri-list),
+    // nen phai doc ca dang do - readText() chi doc dang chu va co the tra ve rong.
+    async function readClipboardText() {
+      if (navigator.clipboard.read) {
+        try {
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            for (const type of ["text/plain", "text/uri-list"]) {
+              if (!item.types.includes(type)) continue;
+              const text = await (await item.getType(type)).text();
+              if (text && text.trim()) return text;
+            }
+          }
+          return "";
+        } catch (err) {
+          // Nguoi dung khong bam "Dan" -> dung lai, khong hoi lan 2
+          if (err && err.name === "NotAllowedError") throw err;
+        }
+      }
+      return navigator.clipboard.readText();
+    }
+
     $("pasteBtn").addEventListener("click", async () => {
       showError("");
-      if (!navigator.clipboard || !navigator.clipboard.readText) {
+      if (!navigator.clipboard || !(navigator.clipboard.read || navigator.clipboard.readText)) {
         $("pasteHelp").classList.add("show");
         return;
       }
-      // iPhone se hien 1 nut nho "Dan" ngay canh ngon tay -> nhac nguoi dung bam vao do
-      showToast("Nếu thấy chữ “Dán” hiện lên, hãy bấm vào chữ đó", 5000);
+      // iPhone bat buoc hien 1 nut nho "Dan" canh ngon tay -> nhac nguoi dung bam vao do
+      showToast("Bấm vào chữ “Dán” vừa hiện lên", 5000);
       try {
-        const text = await navigator.clipboard.readText();
+        const text = await readClipboardText();
         $("toast").classList.remove("show");
         acceptPastedText(text);
       } catch (_) {
