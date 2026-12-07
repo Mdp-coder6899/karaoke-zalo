@@ -1,3 +1,4 @@
+import logging
 import re
 import shutil
 import tempfile
@@ -11,8 +12,12 @@ from config import (
     AUDIO_BITRATE,
     DOWNLOAD_DIR,
     MAX_DURATION_SECONDS,
+    YTDLP_PLAYER_CLIENTS,
+    YTDLP_PROXY,
     resolve_ffmpeg_location,
 )
+
+logger = logging.getLogger("karaoke.converter")
 
 YOUTUBE_URL_REGEX = re.compile(
     r"(https?://(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be)/[^\s\"'<>]+)",
@@ -89,35 +94,126 @@ def _pick_unique_mp3_name(title: str, video_id: str) -> str:
     return f"{base} [{video_id}].mp3"
 
 
-def _base_ydl_opts() -> dict[str, Any]:
+# Cac kieu ket noi (player client) YouTube se thu lan luot khi bi chan.
+# None = de yt-dlp tu chon bo mac dinh (tot nhat khi co deno).
+PLAYER_CLIENT_FALLBACKS: list[list[str] | None] = [
+    None,
+    ["tv", "web_safari"],
+    ["mweb"],
+    ["android_vr"],
+    ["web_embedded"],
+]
+
+# Dau hieu YouTube chan may chu / doi xac minh "khong phai robot"
+_BLOCK_HINTS = (
+    "sign in to confirm",
+    "not a bot",
+    "failed to extract any player response",
+    "http error 429",
+    "too many requests",
+    "this content isn't available",
+    "requested format is not available",
+)
+
+# Dau hieu loi do chinh video (khong nen thu kieu ket noi khac)
+_VIDEO_PROBLEM_HINTS = (
+    "private video",
+    "video unavailable",
+    "video is unavailable",
+    "has been removed",
+    "members-only",
+    "confirm your age",
+    "age-restricted",
+)
+
+
+def _js_runtimes() -> dict[str, dict]:
+    """Bat deno (mac dinh) va node neu may co, de yt-dlp giai thu thach JS cua YouTube."""
+    runtimes: dict[str, dict] = {"deno": {}}
+    if shutil.which("node"):
+        runtimes["node"] = {}
+    return runtimes
+
+
+def _base_ydl_opts(player_clients: list[str] | None = None) -> dict[str, Any]:
     opts: dict[str, Any] = {
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
         "socket_timeout": 20,
         "retries": 3,
+        "js_runtimes": _js_runtimes(),
     }
     ffmpeg_loc = resolve_ffmpeg_location()
     if ffmpeg_loc:
         opts["ffmpeg_location"] = ffmpeg_loc
+    if YTDLP_PROXY:
+        opts["proxy"] = YTDLP_PROXY
+    if player_clients:
+        opts["extractor_args"] = {"youtube": {"player_client": player_clients}}
     return opts
+
+
+def _is_block_error(message: str) -> bool:
+    msg = message.lower()
+    if any(h in msg for h in _VIDEO_PROBLEM_HINTS) and "sign in to confirm" not in msg:
+        return False
+    return any(h in msg for h in _BLOCK_HINTS)
+
+
+def _friendly_youtube_error(message: str) -> str:
+    msg = message.lower()
+    if "private video" in msg:
+        return "Video này đang để riêng tư, không tải được. Hãy chọn bài khác."
+    if "unavailable" in msg or "has been removed" in msg:
+        return "Video này không còn trên YouTube. Hãy chọn bài khác."
+    if "members-only" in msg:
+        return "Video này chỉ dành cho hội viên kênh, không tải được."
+    if _is_block_error(message):
+        return (
+            "YouTube đang tạm chặn máy chủ nên chưa tải được. "
+            "Hãy thử lại sau ít phút hoặc chọn bài khác."
+        )
+    return "Không đọc được video YouTube này. Hãy thử lại hoặc chọn bài khác."
+
+
+def _extract_with_fallback(
+    url: str, extra_opts: dict[str, Any], download: bool
+) -> tuple[dict[str, Any], list[str] | None]:
+    """Goi yt-dlp, neu bi YouTube chan thi tu thu cac kieu ket noi khac."""
+    clients_to_try = PLAYER_CLIENT_FALLBACKS
+    if YTDLP_PLAYER_CLIENTS:
+        clients_to_try = [YTDLP_PLAYER_CLIENTS, *PLAYER_CLIENT_FALLBACKS]
+
+    last_error = ""
+    for clients in clients_to_try:
+        opts = _base_ydl_opts(clients)
+        opts.update(extra_opts)
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(url, download=download)
+            if info:
+                return info, clients
+        except yt_dlp.utils.DownloadError as exc:
+            last_error = str(exc)
+            if not _is_block_error(last_error):
+                break
+            logger.warning("YouTube chan player_client=%s: %s", clients, last_error)
+
+    logger.error("Khong tai duoc %s: %s", url, last_error)
+    raise ConverterError(_friendly_youtube_error(last_error))
 
 
 def fetch_video_info(raw_url: str) -> dict[str, Any]:
     """Lay thong tin nhanh cua video YouTube (tieu de, kenh, thoi luong, anh bia)."""
     url = extract_youtube_url(raw_url)
-    opts = _base_ydl_opts()
-    opts["skip_download"] = True
-
     try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=False)
-    except yt_dlp.utils.DownloadError as exc:
-        raise ConverterError(
-            f"Không thể đọc thông tin video YouTube. Video có thể bị riêng tư hoặc bị chặn. ({exc})"
-        ) from exc
+        info, clients = _extract_with_fallback(url, {"skip_download": True}, download=False)
+    except ConverterError:
+        raise
     except Exception as exc:
-        raise ConverterError(f"Lỗi khi kết nối YouTube: {exc}") from exc
+        logger.exception("Loi ket noi YouTube")
+        raise ConverterError("Không kết nối được YouTube. Hãy kiểm tra mạng rồi thử lại.") from exc
 
     if not info:
         raise ConverterError("Không lấy được thông tin video từ YouTube.")
@@ -139,6 +235,7 @@ def fetch_video_info(raw_url: str) -> dict[str, Any]:
         "duration": duration,
         "thumbnail_url": str(info.get("thumbnail") or ""),
         "webpage_url": str(info.get("webpage_url") or url),
+        "player_clients": clients,
     }
 
 
@@ -148,6 +245,7 @@ def _run_ydl_download(
     bitrate: int,
     embed_thumbnail: bool,
     on_progress: ProgressCallback | None,
+    player_clients: list[str] | None = None,
 ) -> tuple[dict[str, Any], Path]:
     ffmpeg_loc = resolve_ffmpeg_location()
     if not ffmpeg_loc:
@@ -196,20 +294,25 @@ def _run_ydl_download(
     if embed_thumbnail:
         postprocessors.append({"key": "EmbedThumbnail", "already_have_thumbnail": False})
 
-    opts = _base_ydl_opts()
-    opts.update(
-        {
-            "format": "bestaudio/best",
-            "outtmpl": str(temp_dir / "%(id)s.%(ext)s"),
-            "writethumbnail": embed_thumbnail,
-            "postprocessors": postprocessors,
-            "progress_hooks": [progress_hook],
-            "postprocessor_hooks": [postprocessor_hook],
-        }
-    )
+    dl_opts = {
+        "format": "bestaudio/best",
+        "outtmpl": str(temp_dir / "%(id)s.%(ext)s"),
+        "writethumbnail": embed_thumbnail,
+        "postprocessors": postprocessors,
+        "progress_hooks": [progress_hook],
+        "postprocessor_hooks": [postprocessor_hook],
+    }
 
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(url, download=True)
+    # Thu truoc kieu ket noi da doc duoc thong tin, sau do moi den cac kieu khac
+    opts = _base_ydl_opts(player_clients)
+    opts.update(dl_opts)
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=True)
+    except yt_dlp.utils.DownloadError as exc:
+        if not _is_block_error(str(exc)):
+            raise ConverterError(_friendly_youtube_error(str(exc))) from exc
+        info, _ = _extract_with_fallback(url, dl_opts, download=True)
 
     if not info:
         raise ConverterError("Không tải được âm thanh từ YouTube.")
@@ -245,7 +348,10 @@ def convert_youtube_to_mp3(
                 bitrate=target_bitrate,
                 embed_thumbnail=True,
                 on_progress=on_progress,
+                player_clients=meta.get("player_clients"),
             )
+        except ConverterError:
+            raise
         except Exception:
             # Thu lai khong nhung anh bia neu buoc convert anh bia gap su co
             for leftover in temp_dir.glob("*"):
@@ -259,6 +365,7 @@ def convert_youtube_to_mp3(
                 bitrate=target_bitrate,
                 embed_thumbnail=False,
                 on_progress=on_progress,
+                player_clients=meta.get("player_clients"),
             )
 
         title = str(info.get("title") or meta["title"])

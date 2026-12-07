@@ -23,6 +23,13 @@ CACHE_DAYS = int(os.getenv("CACHE_DAYS", "7"))
 MAX_CONCURRENT_JOBS = int(os.getenv("MAX_CONCURRENT_JOBS", "2"))
 FFMPEG_LOCATION_ENV = os.getenv("FFMPEG_LOCATION", "").strip()
 
+# (Tuy chon) Proxy cho yt-dlp, vd: http://user:pass@host:port - dung khi YouTube chan may chu cloud
+YTDLP_PROXY = os.getenv("YTDLP_PROXY", "").strip()
+# (Tuy chon) Kieu ket noi YouTube uu tien, cach nhau boi dau phay, vd: tv,web_safari
+YTDLP_PLAYER_CLIENTS = [
+    c.strip() for c in os.getenv("YTDLP_PLAYER_CLIENTS", "").split(",") if c.strip()
+]
+
 
 def resolve_ffmpeg_location() -> str | None:
     """Tim thu muc chua ffmpeg/ffprobe: uu tien bien moi truong -> PATH -> static_ffmpeg."""

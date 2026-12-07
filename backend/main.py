@@ -1,5 +1,6 @@
 import asyncio
 import json
+import shutil
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -22,6 +23,7 @@ from config import (
     MAX_CONCURRENT_JOBS,
     MAX_DURATION_SECONDS,
     STATIC_DIR,
+    YTDLP_PROXY,
     resolve_ffmpeg_location,
 )
 from converter import (
@@ -138,6 +140,8 @@ async def health():
         "ffmpeg_ready": bool(ffmpeg_loc),
         "ffmpeg_location": ffmpeg_loc,
         "yt_dlp_version": yt_dlp.version.__version__,
+        "js_runtime_ready": bool(shutil.which("deno") or shutil.which("node")),
+        "proxy_enabled": bool(YTDLP_PROXY),
         "pin_required": bool(FAMILY_PIN),
         "default_bitrate": AUDIO_BITRATE,
         "max_duration_seconds": MAX_DURATION_SECONDS,
