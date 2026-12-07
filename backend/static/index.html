@@ -983,9 +983,7 @@
       $("resultTitle").textContent = song.title || song.file_name;
       $("resultSub").textContent = `Dài ${formatDuration(song.duration)} • ${formatSize(song.file_size)}`;
 
-      const player = $("audioPlayer");
-      player.src = withPinQuery(song.stream_url);
-      player.load();
+      setPlayerSource(song);
 
       $("downloadLink").href = withPinQuery(song.download_url);
       $("downloadLink").setAttribute("download", song.file_name);
@@ -998,6 +996,7 @@
       if (!state.cachedFiles.has(song.video_id)) {
         shareBtn.innerHTML = ZALO_BTN_LOADING;
         preloadMp3File(song)
+          .then(() => switchPlayerToLocal(song))
           .catch(() => {})
           .finally(() => {
             if (state.currentSong && state.currentSong.video_id === song.video_id) {
@@ -1008,6 +1007,58 @@
         shareBtn.innerHTML = ZALO_BTN_READY;
       }
     }
+
+    // ===== Nghe thu =====
+    // Uu tien phat tu file da nap san trong dien thoai (khong can mang, khong can PIN,
+    // tua muot). Chi khi chua nap xong moi phat qua mang.
+    function setPlayerSource(song) {
+      const player = $("audioPlayer");
+      const file = state.cachedFiles.get(song.video_id);
+      const oldBlobUrl = state.playerBlobUrl;
+      state.playerBlobUrl = null;
+      player.dataset.videoId = song.video_id;
+      if (file) {
+        state.playerBlobUrl = URL.createObjectURL(file);
+        player.dataset.source = "local";
+        player.src = state.playerBlobUrl;
+      } else {
+        player.dataset.source = "network";
+        player.src = withPinQuery(song.stream_url);
+      }
+      player.load();
+      // Huy file tam cu SAU khi da gan nguon moi
+      if (oldBlobUrl) setTimeout(() => URL.revokeObjectURL(oldBlobUrl), 1000);
+    }
+
+    // File vua nap xong -> chuyen trinh phat sang file trong may (neu dang khong phat)
+    function switchPlayerToLocal(song) {
+      const player = $("audioPlayer");
+      if (!state.currentSong || state.currentSong.video_id !== song.video_id) return;
+      if (player.dataset.videoId !== song.video_id || player.dataset.source === "local") return;
+      if (!player.paused && !player.error) return;
+      const resumeAt = player.error ? 0 : player.currentTime;
+      setPlayerSource(song);
+      if (resumeAt > 0) {
+        player.addEventListener("loadedmetadata", () => { player.currentTime = resumeAt; }, { once: true });
+      }
+    }
+
+    $("audioPlayer").addEventListener("error", () => {
+      const player = $("audioPlayer");
+      const song = state.currentSong;
+      if (!song || player.dataset.videoId !== song.video_id) return;
+      if (player.dataset.source === "local") {
+        showToast("Chưa nghe được bài này. Hãy bấm “Lưu file vào máy” để nghe.", 6000);
+        return;
+      }
+      showToast("Đang tải bài về máy để nghe… chờ vài giây", 5000);
+      preloadMp3File(song)
+        .then(() => {
+          switchPlayerToLocal(song);
+          showToast("Đã sẵn sàng! Bấm nút ▶ để nghe.", 5000);
+        })
+        .catch(() => showToast("Chưa tải được bài. Kiểm tra mạng rồi thử lại.", 6000));
+    });
 
     function onConvertDone(song, msg) {
       setConvertBusy(false);
