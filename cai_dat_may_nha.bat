@@ -24,7 +24,10 @@ if "%CUR_PIN%"=="" (
 
 REM ---- 2. Tu bat khi mo Windows ----
 echo [2/4] Cai tu bat may chu khi mo Windows...
-powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Startup')+'\Karaoke Zalo may chu.lnk'); $s.TargetPath='wscript.exe'; $s.Arguments='\"%~dp0chay_an.vbs\"'; $s.WorkingDirectory='%~dp0'; $s.Save()"
+REM Duong dan co dau tieng Viet: shortcut .lnk lam mat dau (thanh "?") nen dung 1 file .vbs
+REM luu dang Unicode trong thu muc Startup, duong dan truyen qua bien moi truong.
+set "KARAOKE_DIR=%~dp0"
+powershell -NoProfile -Command "$st=[Environment]::GetFolderPath('Startup'); Remove-Item -LiteralPath ($st+'\Karaoke Zalo may chu.lnk') -ErrorAction SilentlyContinue; $v=$env:KARAOKE_DIR+'chay_an.vbs'; ('CreateObject(\"WScript.Shell\").Run \"wscript.exe \"\"'+$v+'\"\"\", 0, False') | Out-File -Encoding Unicode -LiteralPath ($st+'\Karaoke Zalo may chu.vbs')"
 
 REM ---- 3. Bat may chu ngay bay gio ----
 echo [3/4] Dang bat may chu...
